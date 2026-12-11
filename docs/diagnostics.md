@@ -172,6 +172,17 @@ section.
   at the stock 1050 the v6 default then flips to `wwan0` — sending most
   dual-stack traffic over metered cellular while Wi-Fi carries only IPv4.
 
+- **IPv4 source rule.** A connection opened while cellular was the only
+  working link is bound to the cellular address. When Wi-Fi or Ethernet takes
+  the default back, the main table would send it out that link with a source
+  the link cannot carry, and it would hang until TCP gives up, about 15
+  minutes later. The NetworkManager dispatcher script `90-wwan-source-route`
+  adds `from <cellular address> lookup 1050` at priority 31050, with a
+  default route via `wwan0` in table 1050, so such a connection stays on
+  cellular until it closes. That is a little metered traffic, deliberately
+  traded for not stalling whatever held the connection. Check with
+  `ip rule show priority 31050`.
+
 On a v4-only network the machine therefore has no IPv6 at all: dual-stack
 applications drop to IPv4 with no visible stall, but an explicit `curl -6`
 times out rather than failing fast.

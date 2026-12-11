@@ -13,6 +13,17 @@ install -m 644 "$SRC/$CONF" /etc/sysctl.d/
 /usr/lib/systemd/systemd-sysctl "/etc/sysctl.d/$CONF"
 echo "installed and applied /etc/sysctl.d/$CONF"
 
+# Connections opened over cellular keep leaving over cellular after another
+# link takes the default route back, instead of hanging.
+DISPATCH=/etc/NetworkManager/dispatcher.d/90-wwan-source-route
+install -m 755 "$SRC/90-wwan-source-route" "$DISPATCH"
+for dev in /sys/class/net/wwan*; do
+    [ -e "$dev" ] || continue
+    "$DISPATCH" "${dev##*/}"
+done
+echo "installed $DISPATCH; source rules now:"
+ip -4 rule show priority 31050
+
 # IPv4 1050 loses to Ethernet and Wi-Fi but still beats a link whose failed
 # connectivity check penalised it by +20000, so a captive portal or dead
 # uplink fails over to cellular by itself. IPv6 30000 loses even to those:
@@ -43,5 +54,6 @@ cat <<'EOF'
 Check with:
     ip route show default; ip -6 route show default
 
-wwan0 must sit at metric 1050 (IPv4) and 30000 (IPv6).
+wwan0 must sit at metric 1050 (IPv4) and 30000 (IPv6), and while it has an
+address, 'ip rule show priority 31050' must list it with 'lookup 1050'.
 EOF

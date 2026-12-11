@@ -1,0 +1,45 @@
+#!/bin/sh
+# NetworkManager dispatcher script: traffic sourced from a cellular address
+# leaves over cellular, whichever link holds the default route.
+#
+# Cellular is the last-resort default (route metric 1050), so a TCP connection
+# opened while it was the only working link is bound to the cellular address.
+# Once Wi-Fi or Ethernet takes the default back, the main table sends that
+# connection's packets out the other link with a source address that link
+# cannot carry; they are dropped, and the connection hangs until TCP gives up
+# (about 15 minutes). This adds a source rule so such connections keep
+# working over cellular until they close.
+#
+# Every run reconciles from the kernel's view of the interface, whatever the
+# dispatcher action, so it is idempotent and also runs by hand:
+#     /etc/NetworkManager/dispatcher.d/90-wwan-source-route wwan0
+# It assumes one cellular interface: the rules it owns are identified by
+# their priority alone. IPv4 only; the cellular profile has IPv6 disabled.
+set -eu
+
+TABLE=1050
+# After Tailscale's rules (52xx), before the main table (32766).
+PRIORITY=31050
+
+iface=${1:-}
+case $iface in
+wwan*) ;;
+*) exit 0 ;;
+esac
+
+while ip -4 rule del priority "$PRIORITY" 2> /dev/null; do :; done
+ip -4 route flush table "$TABLE" 2> /dev/null || true
+
+addrs=$(ip -4 -o addr show dev "$iface" scope global 2> /dev/null |
+    awk '{ sub("/.*", "", $4); print $4 }') || true
+if [ -z "$addrs" ]; then
+    logger -t wwan-source-route "$iface: no IPv4 address; source rules removed"
+    exit 0
+fi
+
+# wwan is a point-to-point raw-IP link: a device route needs no gateway.
+ip -4 route replace default dev "$iface" table "$TABLE"
+for addr in $addrs; do
+    ip -4 rule add priority "$PRIORITY" from "$addr" table "$TABLE"
+    logger -t wwan-source-route "$iface: traffic from $addr routed via table $TABLE"
+done
