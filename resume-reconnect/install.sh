@@ -3,7 +3,7 @@
 # suspend despite NetworkManager blocking its autoconnect.
 set -eu
 
-SRC="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+SRC="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 
 [ "$(id -u)" = 0 ] || { echo "must run as root" >&2; exit 1; }
 

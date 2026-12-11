@@ -7,7 +7,7 @@ set -eu
 CONF=10-shutdown-hang.conf
 DROPIN=/etc/systemd/system/ModemManager.service.d
 UNIT=/usr/lib/systemd/system/ModemManager.service
-SRC="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+SRC="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 
 [ "$(id -u)" = 0 ] || { echo "must run as root" >&2; exit 1; }
 

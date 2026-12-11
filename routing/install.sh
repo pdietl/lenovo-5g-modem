@@ -5,7 +5,7 @@
 set -eu
 
 CONF=90-ipv6-oif-source-only.conf
-SRC="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+SRC="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 
 [ "$(id -u)" = 0 ] || { echo "must run as root" >&2; exit 1; }
 

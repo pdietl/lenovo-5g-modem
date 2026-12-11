@@ -30,6 +30,7 @@ LOG=$OUT/mm.log
 PIDS=()
 # Stop in reverse start order: ModemManager before the bus it is on, or its
 # shutdown trips over the bus vanishing underneath it.
+# shellcheck disable=SC2329 # run by the EXIT trap, which shellcheck loses track of
 cleanup() {
     local i p
     for (( i = ${#PIDS[@]} - 1; i >= 0; i-- )); do

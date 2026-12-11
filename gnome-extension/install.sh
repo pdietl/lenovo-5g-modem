@@ -3,7 +3,7 @@
 set -eu
 
 UUID=cellular-tech@lenovo-5g-modem.local
-SRC="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/$UUID"
+SRC="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)/$UUID"
 DEST="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$UUID"
 
 [ "$(id -u)" != 0 ] || {
