@@ -181,7 +181,9 @@ section.
   default route via `wwan0` in table 1050, so such a connection stays on
   cellular until it closes. That is a little metered traffic, deliberately
   traded for not stalling whatever held the connection. Check with
-  `ip rule show priority 31050`.
+  `ip rule show priority 31050`. `routing/test-fallback-return.sh` exercises
+  it end to end by turning Wi-Fi on mid-download; `--without-fix` is the
+  control, which must stall.
 
 On a v4-only network the machine therefore has no IPv6 at all: dual-stack
 applications drop to IPv4 with no visible stall, but an explicit `curl -6`
